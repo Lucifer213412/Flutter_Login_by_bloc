@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "735186363414",
+    "project_id": "antriksh-new",
+    "storage_bucket": "antriksh-new.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:735186363414:android:773e71b47f5917bd2e0137",
+        "android_client_info": {
+          "package_name": "com.example.login_project_by_bloc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCODK9XJv5xc6qp4TxKeVYDaJ2Y95D7pkE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
