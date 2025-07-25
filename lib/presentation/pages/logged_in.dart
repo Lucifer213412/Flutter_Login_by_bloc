@@ -18,7 +18,7 @@ class _LoggedinPageState extends State<LoggedinPage> {
   void initState() {
     super.initState();
     context.read<LoginBloc>().add(
-      LoginButtonPressed(email: 'antriksh@gnail.com', password: 'saksham1'),
+      LoginButtonPressed(email: 'sakshh@gmail.com', password: 'saksham1'),
     );
   }
 
