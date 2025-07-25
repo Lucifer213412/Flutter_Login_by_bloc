@@ -20,21 +20,10 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
-    BlocProvider.of<LoginBloc>(context).add(OnEmailChange());
+    // BlocProvider.of<LoginBloc>(context).add(OnEmailChange());
     super.initState();
-    print('dispose');
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    BlocProvider.of<LoginBloc>(context).add(OnEmailChange());
-    print('dispose');
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+    debugPrint('oninitstate');
+    debugPrint('oninitstate2');
   }
 
   final LoginPageServices loginPageServices = LoginPageServices();
@@ -70,8 +59,14 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        BlocBuilder<LoginBloc, LoginInitial>(
+                        BlocBuilder<LoginBloc, LoginState>(
                           builder: (context, state) {
+                            final emailError = state is OnEmailPassChange
+                                ? state.emailError
+                                : null;
+                            final isEmailValid = state is OnEmailPassChange
+                                ? state.isEmailValid
+                                : true;
                             return SizedBox(
                               height: 50.sp,
                               child: TextField(
@@ -83,9 +78,9 @@ class _LoginPageState extends State<LoginPage> {
                                 },
                                 style: TextStyle(color: Colors.black),
                                 decoration: InputDecoration(
-                                  errorText: (state.isEmailValid)
+                                  errorText: (isEmailValid)
                                       ? null
-                                      : state.emailError,
+                                      : (emailError),
                                   labelText: 'Email',
                                   labelStyle: TextStyle(color: Colors.black),
 
@@ -100,8 +95,11 @@ class _LoginPageState extends State<LoginPage> {
                         ),
 
                         const SizedBox(height: 20),
-                        BlocBuilder<LoginBloc, LoginInitial>(
+                        BlocBuilder<LoginBloc, LoginState>(
                           builder: (context, state) {
+                            final isPasswordValid = state is OnEmailPassChange
+                                ? state.isPasswordValid
+                                : true;
                             return SizedBox(
                               height: 50.sp,
                               child: TextField(
@@ -116,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                                 textInputAction: TextInputAction.done,
 
                                 decoration: InputDecoration(
-                                  errorText: state.isPasswordValid
+                                  errorText: isPasswordValid
                                       ? null
                                       : state.passError,
                                   labelText: 'Password',
@@ -133,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 20),
 
                         //---------signin_button------------------//
-                        BlocConsumer<LoginBloc, LoginInitial>(
+                        BlocConsumer<LoginBloc, LoginState>(
                           listener: (context, state) {
                             if (state is LoginSuccessState) {
                               Navigator.push(
@@ -143,21 +141,24 @@ class _LoginPageState extends State<LoginPage> {
                                     value: BlocProvider.of<LoginBloc>(context),
                                     child: LoggedinPage(),
                                   ),
-                                  
                                 ),
                               );
                             }
-
-                            if (state.error != null &&
-                                state.error!.isNotEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(state.error.toString())),
-                              );
+                            if (state is LoginErrorState) {
+                              if (state.error != null &&
+                                  state.error!.isNotEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(state.error.toString()),
+                                  ),
+                                );
+                              }
                             }
                           },
                           builder: (context, state) {
+                              final isLoading =state is LoginLoadingState? state.isLoading : false;
                             return InkWell(
-                              child: state.isLoading
+                              child: isLoading!
                                   ? const CircularProgressIndicator()
                                   : Container(
                                       height: 40.h,
@@ -193,9 +194,9 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 20),
 
                         //---------forgot_pass------------------//
-                        BlocBuilder<LoginBloc, LoginInitial>(
+                        BlocBuilder<LoginBloc, LoginState>(
                           builder: (context, state) => InkWell(
-                            child: state.isLoading
+                            child: state is LoginLoadingState
                                 ? Container()
                                 : Container(
                                     height: 40.h,

@@ -2,8 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:login_project_by_bloc/bloc/logics/login_bloc.dart';
 import 'package:login_project_by_bloc/bloc/states/sign_up_states.dart';
-import 'package:login_project_by_bloc/presentation/pages/signed_up_page.dart';
+import 'package:login_project_by_bloc/presentation/pages/log_in.dart';
 
 import '../../bloc/events/sign_up_events.dart';
 import '../../bloc/logics/sign_up_bloc.dart';
@@ -38,37 +39,36 @@ class _SignUpPageState extends State<SignUpPage> {
     BlocProvider.of<SignUpBloc>(context).add(OnUserNameChange());
     BlocProvider.of<SignUpBloc>(context).add(OnPasswordChange());
   }
-     Future<bool?>_showBackDialog() {
-    return  showDialog<bool>(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            title: Text('Are you sure you want to go back?'),
-            content: Text('think again'),
-            actions:<Widget> [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context,false);
-                },
-                child: Text('No'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context,true);
-                  BlocProvider.of<SignUpBloc>(context).add(OnEmailChange());
-                },
-                child: Text('yes'),
-              ),
-            ],
-          );
-        },
-      );
-    }
+
+  Future<bool?> _showBackDialog() {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Are you sure you want to go back?'),
+          content: Text('think again'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: Text('No'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+                BlocProvider.of<SignUpBloc>(context).add(OnEmailChange());
+              },
+              child: Text('yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-
-
     return PopScope<Object?>(
       canPop: true,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
@@ -94,15 +94,10 @@ class _SignUpPageState extends State<SignUpPage> {
             return Scaffold(
               appBar: AppBar(title: const Text('Welcome')),
               body: SingleChildScrollView(
-                physics:
-                    //  shouldScroll
-                    // ?
-                    BouncingScrollPhysics(),
-                // : NeverScrollableScrollPhysics(),
+                physics: BouncingScrollPhysics(),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: 330),
-                  // shouldScroll?430.h:ScreenUtil()
-                  // .screenHeight),
+
                   child: Padding(
                     padding: EdgeInsets.all(16.sp),
                     child: Column(
@@ -118,7 +113,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        // Email TextField
+                        // username TextField
                         BlocBuilder<SignUpBloc, SignUpBlocState>(
                           builder: (context, state) {
                             return SizedBox(
@@ -148,7 +143,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             );
                           },
                         ),
-
+                        //email textfield
                         const SizedBox(height: 20),
                         BlocBuilder<SignUpBloc, SignUpBlocState>(
                           builder: (context, state) {
@@ -176,7 +171,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             );
                           },
                         ),
-
+                        //password textfield
                         const SizedBox(height: 20),
                         BlocBuilder<SignUpBloc, SignUpBlocState>(
                           builder: (context, state) {
@@ -250,6 +245,10 @@ class _SignUpPageState extends State<SignUpPage> {
                         ),
                         const SizedBox(height: 20),
                         BlocConsumer<SignUpBloc, SignUpBlocState>(
+                          listenWhen: (previous, current) =>
+                              previous.token != current.token &&
+                              current.token != null &&
+                              current.token!.isNotEmpty,
                           listener: (context, state) {
                             if (state.token != null &&
                                 state.token!.isNotEmpty) {
@@ -257,8 +256,8 @@ class _SignUpPageState extends State<SignUpPage> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (newcontext) => BlocProvider.value(
-                                    value: BlocProvider.of<SignUpBloc>(context),
-                                    child: SignedUpPage(),
+                                    value: BlocProvider.of<LoginBloc>(context),
+                                    child: LoginPage(),
                                   ),
                                 ),
                               );
@@ -276,9 +275,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                 BlocProvider.of<SignUpBloc>(
                                   context,
                                 ).add(OnButtonPress());
-                                print('state in token ${state.token}');
-
-                                // Future.delayed(Duration(seconds: 5));
                               },
                               child: state.isLoading
                                   ? CircularProgressIndicator()

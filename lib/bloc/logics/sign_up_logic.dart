@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class SignUpLogic {
   String checkName(String name) {
     if (name.length > 20) {
@@ -43,7 +45,7 @@ String checkNameAfterSignUp(String userName) {
 
 String checkmailAfterSignUp(String email) {
   if (email.isEmpty) {
-    print("Email is required");
+    debugPrint("Email is required");
     return 'Email is required';
   } else if (email.length < 5 ||
       !email.contains('@') ||
@@ -56,15 +58,12 @@ String checkmailAfterSignUp(String email) {
 }
 
 String checkPasswordAfterSignUp(String password) {
-  bool isLoading = true;
 
   if (password.isEmpty) {
     return 'Password is required';
   } else if (password.length < 6) {
-    isLoading = false; // Reset loading state
     return "Password must be at least 6 characters";
   } else if (password.length > 20) {
-    isLoading = false; // Reset loading state
     return 'Password must be at less than 20 characters';
   } else {
     return '';

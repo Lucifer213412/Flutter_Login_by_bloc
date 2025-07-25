@@ -1,44 +1,46 @@
-class SignUpEvents {
-  final String? email;
-  final String? password;
-  final String? confirmPassword;
-  final String? userName;
-  SignUpEvents({
-    this.email,
-    this.password,
-    this.confirmPassword,
-    this.userName,
-    
-  });
-}
+class SignUpEvents {}
 
 class OnConfirmPasswordChange extends SignUpEvents {
-  @override
   final String? confirmPassword;
-  
-  OnConfirmPasswordChange({this.confirmPassword}):super(confirmPassword: confirmPassword);
+
+  OnConfirmPasswordChange({this.confirmPassword});
 }
+
 class OnConfirmPasswordChange2 extends SignUpEvents {
   final String? confirmPassword;
-  OnConfirmPasswordChange2({this.confirmPassword}):super(confirmPassword: confirmPassword);
+  OnConfirmPasswordChange2({this.confirmPassword});
 }
 
 class OnPasswordChange extends SignUpEvents {
-  OnPasswordChange({super.password});
+  final String? password;
+
+  OnPasswordChange({this.password});
 }
+
 class OnPasswordChange2 extends SignUpEvents {
-  OnPasswordChange2({super.password});
+  final String? password;
+  OnPasswordChange2({this.password});
 }
 
 class OnEmailChange extends SignUpEvents {
   final String? email;
-  OnEmailChange({this.email}):super(email: email);
+  OnEmailChange({this.email});
 }
 
 class OnUserNameChange extends SignUpEvents {
   final String? userName;
-  OnUserNameChange({this.userName}):super(userName: userName);
+  OnUserNameChange({this.userName});
 }
-class OnButtonPress extends SignUpEvents{
-  OnButtonPress({super.password,super.email,super.confirmPassword,super.userName});
+
+class OnButtonPress extends SignUpEvents {
+  final String? password;
+  final String? email;
+  final String? confirmPassword;
+  final String? userName;
+  OnButtonPress({
+    this.password,
+    this.email,
+    this.confirmPassword,
+    this.userName,
+  });
 }

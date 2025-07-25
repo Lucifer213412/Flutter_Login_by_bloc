@@ -1,67 +1,40 @@
-abstract class LoginState {}
+class LoginState {
+  const LoginState();
+}
 
-class OnEmailChang extends LoginInitial {
-  @override
+class LoginInitial extends LoginState {}
+
+class OnEmailPassChange extends LoginState {
   final String? email;
-  @override
   final bool isEmailValid;
-  OnEmailChang({required this.email, required this.isEmailValid}):super(email: email,isEmailValid: isEmailValid);
-}
-
-class OnPasswordChang extends LoginInitial {
-  @override
-  final String password;
-  final bool isPasswordValid;
-  OnPasswordChang({required this.password, required this.isPasswordValid});
-}
-class LoginInitial extends LoginState {
-  final String? email;
-  final String? password;
-  final bool isLoading;
   final String? emailError;
-  final String? passError;
-  final bool isEmailValid;
+   final String password;
   final bool isPasswordValid;
-  dynamic response;
+  final String? passError;
+  OnEmailPassChange({
+    this.email,
+    this.isEmailValid = false,
+    this.emailError,
+    this.password = '',
+    this.isPasswordValid = false,
+    this.passError,
+  });}
+
+
+class LoginLoadingState extends LoginState {
+  final bool? isLoading;
+
+  LoginLoadingState({this.isLoading,});
+}
+
+class LoginSuccessState extends LoginState {
   final String? token;
+  dynamic user;
+  LoginSuccessState({this.token});
+}
+
+class LoginErrorState extends LoginState {
   final String? error;
 
-  LoginInitial({
-    this.email,
-    this.password,
-    this.isLoading = false,
-    this.isEmailValid = true,
-    this.isPasswordValid = true,
-    this.emailError,
-    this.passError,
-    this.response,
-    this.token,
-    this.error
-  });
-
+  LoginErrorState({ this.error});
 }
-class LoginLoadingState extends LoginInitial {
-   String? email;
-   String? password;
-  LoginLoadingState({this.email, this.password, });
-  // : assert(email != null || password != null, 'Email or password must be provided');
-}
-class LoginSuccessState extends LoginInitial{
-  final String? email;
-  final String? password;
-  final bool? isloading;
-  dynamic response;
-
-  
-  LoginSuccessState({this.email,this.password,this.isloading,this.response});
-}
-class LoginErrorState extends LoginInitial{
-  final String? email;
-  final String? password;
-  final bool? isloading;
-  dynamic response;
-
-  LoginErrorState({this.email,this.password,this.isloading,this.response});
-}
-
-

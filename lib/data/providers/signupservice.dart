@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:login_project_by_bloc/data/models/sign_up_model.dart';
 
 class SignUpPageServices {
@@ -19,9 +20,10 @@ class SignUpPageServices {
         "/register",
         data: {"email": email, "password": password},
       );
-      print("Registration success: ${response.data}");
+      debugPrint("Registration success: ${response.data}");
       return SignupResponse.fromJson(response.data);
     } on DioException catch (e) {
+      debugPrint(e.toString());
       return null;
     }
   }

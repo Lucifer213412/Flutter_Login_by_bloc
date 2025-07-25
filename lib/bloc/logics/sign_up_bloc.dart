@@ -1,15 +1,16 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:login_project_by_bloc/data/providers/authentication_services.dart';
 import '../events/sign_up_events.dart';
 import '../states/sign_up_states.dart';
 import 'sign_up_logic.dart';
 import '../../data/repositories/sign_up_repository.dart';
-import ''
 
 class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
   SignUpLogic signUpLogic = SignUpLogic();
   SignUpRepository signUpRepository = SignUpRepository();
 
-  SignUpBloc() : super(SignUpBlocInitialState()) {
+  SignUpBloc() : super(SignUpBlocState()) {
     on<OnUserNameChange>(onUserNameChange);
     on<OnEmailChange>(onEmailChange);
     on<OnPasswordChange>(onPasswordChange);
@@ -23,7 +24,7 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
       state.copyWith(
         email: event.email,
         emailError: signUpLogic.checkmail(event.email.toString()),
-        token: '',
+        // token: '',
         error: '',
       ),
     );
@@ -73,10 +74,8 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onButtonPress(event, emit) async {
+  void onButtonPress(event, emit)async  {
     emit(state.copyWith(isLoading: true));
-
-
 
     emit(
       state.copyWith(
@@ -92,21 +91,27 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     if ((state.emailError.toString().isEmpty) &&
         (state.passwordError.toString().isEmpty) &&
         (state.confirmPasswordError.toString().isEmpty) &&
-        (state.userNameError.toString().isEmpty) &&
-        (state.token!.isEmpty)) {
+        (state.userNameError.toString().isEmpty)
+        //  &&
+        // (state.token!.isEmpty)
+        ) {
       try {
-        final response = await signUpRepository.register(
-          state.email.toString(),
-          state.password.toString(),
+        await 
+        emit(
+          state.copyWith(
+            token: 
+            AuthenticationServices.signUpWithEmailAndPassword(
+              state.email.toString(),
+              state.password.toString(),
+            ).toString(),
+          ),
         );
-        if (response!.token.isNotEmpty) {
-          emit(
-            state.copyWith(token: response.token.toString(), isLoading: false),
-          );
-        }
-      } catch (e) {
-        emit(state.copyWith(isLoading: false, error: 'invalid credential'));
+      } catch (e, stackTrace) {
+        debugPrint('Auth error: $e');
+        debugPrint('StackTrace: $stackTrace');
+        emit(state.copyWith(error: e.toString(),isLoading: false));
       }
+      emit(state.copyWith(isLoading: false));
     } else {
       emit(
         state.copyWith(
@@ -115,10 +120,5 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
         ),
       );
     }
-
-    final userCredential =
-    await FirebaseAuth.instance.signInWithCredential(credential);
-final user = userCredential.user;
-print(user?.uid);
   }
 }

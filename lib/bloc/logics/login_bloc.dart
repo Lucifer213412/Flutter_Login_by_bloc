@@ -1,10 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../states/login_state.dart';
 import '../events/login_events.dart';
 import '../../data/repositories/login_repository.dart';
 
-class LoginBloc extends Bloc<LoginEvents, LoginInitial> {
+class LoginBloc extends Bloc<LoginEvents, LoginState> {
   final LoginRepository loginRepository = LoginRepository();
 
   bool isEmailVal = true;
@@ -13,10 +15,10 @@ class LoginBloc extends Bloc<LoginEvents, LoginInitial> {
   String emailError = '';
   String passError = '';
 
-  LoginBloc() : super(LoginInitial()) {
-    on<LoginButtonPressed>(_onLoginButtonPressed);
+  LoginBloc() : super(LoginState()) {
     on<OnEmailChange>(_onEmailChange);
     on<OnPasswordChange>(_onPasswordChange);
+    on<LoginButtonPressed>(_onLoginButtonPressed);
   }
 
   Future<void> _onLoginButtonPressed(
@@ -27,51 +29,41 @@ class LoginBloc extends Bloc<LoginEvents, LoginInitial> {
     await checkpassAfterlogin(event.password);
 
     emit(
-      LoginInitial(
+      OnEmailPassChange(
         isEmailValid: isEmailVal,
-        isPasswordValid: isPassVal,
         emailError: emailError,
         passError: passError,
+        isPasswordValid: isPassVal,
       ),
     );
 
     if (isEmailVal && isPassVal) {
-      emit(LoginInitial(isLoading: true));
-      try {
-        // final response = await loginPageServices.login( email :event.email, password:event.password);
-        final response = await loginRepository.login(
-          event.email,
-          event.password,
-        );
-        emit(LoginInitial(response: response, isLoading: false));
-        if (response!.token.isNotEmpty) {
-          emit(LoginSuccessState(response: response.token));
-          emit(LoginInitial(token: response.token));
-        } else {
-          emit(LoginErrorState(response: response.token, isloading: false));
-          emit(LoginInitial(isLoading: false, error: 'invalid credential'));
-        }
-      } catch (e) {
-        emit(LoginErrorState(response: e.toString(), isloading: false));
-        emit(LoginInitial(isLoading: false, error: 'invalid credential'));
+      emit(LoginLoadingState(isLoading: true));
 
-        return;
+      try {
+        final user = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: event.email,
+          password: event.password,
+        );
+        emit(LoginSuccessState(token: user.user!.uid));
+        debugPrint("provider id =${user.additionalUserInfo!.providerId}");
+      } catch (e, stackTrace) {
+        debugPrint("autherror$e");
+        debugPrint('stack trace $stackTrace');
+        emit(LoginErrorState(error: e.toString()));
+        emit(LoginLoadingState(isLoading: false));
       }
     }
-
     return;
   }
 
   void _onEmailChange(OnEmailChange event, Emitter<LoginState> emit) {
     checkmail(event.email.toString());
-
     emit(
-      LoginInitial(
+      OnEmailPassChange(
         email: event.email,
         isEmailValid: isEmailVal,
         emailError: emailError,
-        token: '',
-        error: '',
       ),
     );
 
@@ -81,7 +73,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginInitial> {
   void _onPasswordChange(OnPasswordChange event, Emitter<LoginState> emit) {
     checkpass(event.password);
     emit(
-      LoginInitial(
+      OnEmailPassChange(
         password: event.password,
         isPasswordValid: isPassVal,
         passError: passError,

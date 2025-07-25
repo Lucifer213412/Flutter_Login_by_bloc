@@ -1,17 +1,11 @@
-abstract class LoginEvents {
-  final String? email;
-  final String? password;
+abstract class LoginEvents {}
 
-  LoginEvents({this.email, this.password});
-}
 class LoginButtonPressed extends LoginEvents {
   final String email;
   final String password;
-  
-
-  LoginButtonPressed({required this.email, required this.password})
-    : super(email: email, password: password);
+  LoginButtonPressed({required this.email, required this.password});
 }
+
 class OnEmailChange extends LoginEvents {
   final String? email;
   final bool isEmailValid = true;
