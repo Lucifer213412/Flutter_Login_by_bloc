@@ -46,12 +46,15 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
           password: event.password,
         );
         emit(LoginSuccessState(token: user.user!.uid));
+        
         debugPrint("provider id =${user.additionalUserInfo!.providerId}");
+
       } catch (e, stackTrace) {
-        debugPrint("autherror$e");
+        debugPrint("auth----------------error$e");
         debugPrint('stack trace $stackTrace');
         emit(LoginErrorState(error: e.toString()));
-        emit(LoginLoadingState(isLoading: false));
+        print(e.toString());
+
       }
     }
     return;
@@ -82,17 +85,17 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
     return;
   }
 
-  checkmail(String email) {
-    if (email.length > 20) {
+  void checkmail(String email) {
+    if (email.length > 30) {
       isEmailVal = false;
-      emailError = 'Email must be at less than 20 characters';
+      emailError = 'Email must be at less than 30 characters';
     } else {
       isEmailVal = true;
       emailError = '';
     }
   }
 
-  checkmailAfterlogin(String email) {
+ dynamic checkmailAfterlogin(String email) {
     if (email.isEmpty) {
       isLoading = false;
       isEmailVal = false;
@@ -122,7 +125,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
     }
   }
 
-  checkpass(String pass) {
+ void checkpass(String pass) {
     if (pass.length > 20) {
       isPassVal = false;
       passError =
@@ -133,7 +136,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
     }
   }
 
-  checkpassAfterlogin(String password) {
+ dynamic checkpassAfterlogin(String password) {
     if (password.isEmpty) {
       isLoading = false;
       isPassVal = false;

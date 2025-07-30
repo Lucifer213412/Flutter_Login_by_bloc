@@ -4,8 +4,7 @@ import 'package:login_project_by_bloc/bloc/logics/all_chats_bloc.dart';
 import 'package:login_project_by_bloc/bloc/logics/login_bloc.dart';
 import 'package:login_project_by_bloc/bloc/states/login_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:login_project_by_bloc/presentation/pages/chatspage.dart';
-import 'package:login_project_by_bloc/bloc/events/login_events.dart';
+import 'package:login_project_by_bloc/presentation/pages/home_screen.dart';
 
 class LoggedinPage extends StatefulWidget {
   const LoggedinPage({super.key});
@@ -17,9 +16,6 @@ class _LoggedinPageState extends State<LoggedinPage> {
   @override
   void initState() {
     super.initState();
-    context.read<LoginBloc>().add(
-      LoginButtonPressed(email: 'sakshh@gmail.com', password: 'saksham1'),
-    );
   }
 
   @override
@@ -77,80 +73,89 @@ class _LoggedinPageState extends State<LoggedinPage> {
 
               title: const Text('Logged In'),
             ),
-            body: Center(
-              child: Padding(
-                padding: EdgeInsets.all(16.sp),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 10.h),
-                    Text(
-                      'Press Button to go to home',
-                      style: TextStyle(
-                        color: const Color.fromARGB(255, 211, 162, 27),
-                        fontSize: 15.sp,
+            body: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFB2EBF2), Color(0xFF81D4FA)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16.sp),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 10.h),
+                      Text(
+                        'Press Button to go to home',
+                        style: TextStyle(
+                          color: const Color.fromARGB(255, 211, 162, 27),
+                          fontSize: 15.sp,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
 
-                    SizedBox(height: 10.h),
+                      SizedBox(height: 10.h),
 
-                    /// ✅ Show token reactively
-                    ElevatedButton.icon(
-                      icon: Icon(Icons.home, size: 22.sp),
-                      label: Text(
-                        'Log out And Go to Home',
-                        style: TextStyle(fontSize: 15.sp),
+                      /// ✅ Show    reactively
+                      ElevatedButton.icon(
+                        icon: Icon(Icons.home, size: 22.sp),
+                        label: Text(
+                          'Log out And Go to Home',
+                          style: TextStyle(fontSize: 15.sp),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.pop(context);
+                        },
                       ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pop(context);
-                      },
-                    ),
-                    ElevatedButton.icon(
-                      icon: Icon(Icons.chat, size: 22.sp),
-                      label: Text(
-                        'Open chats',
-                        style: TextStyle(fontSize: 15.sp),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (newcontext) => BlocProvider.value(
-                              value: BlocProvider.of<AllChatsBloc>(context),
+                      ElevatedButton.icon(
+                        icon: Icon(Icons.chat, size: 22.sp),
+                        label: Text(
+                          'Open chats',
+                          style: TextStyle(fontSize: 15.sp),
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (newcontext) => BlocProvider.value(
+                                value: BlocProvider.of<AllChatsBloc>(context),
 
-                              child: Chatspage(),
+                                child: HomeScreen(),
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    SizedBox(height: 10.h),
+                          );
+                        },
+                      ),
+                      SizedBox(height: 10.h),
 
-                    BlocBuilder<LoginBloc, LoginState>(
-                      builder: (context, state) {
-                        if (state is LoginSuccessState) {
+                      BlocBuilder<LoginBloc, LoginState>(
+                        builder: (context, state) {
+                          if (state is LoginSuccessState) {
+                            return Text(
+                              'Your Token is:\n${state.token}',
+                              style: TextStyle(
+                                color: const Color.fromARGB(255, 107, 87, 30),
+                                fontSize: 5.sp,
+                              ),
+                              textAlign: TextAlign.center,
+                            );
+                          }
                           return Text(
-                            'Your Token is:\n${state.token}',
+                            'No Token recieved state is not LOGin success state',
                             style: TextStyle(
                               color: const Color.fromARGB(255, 107, 87, 30),
-                              fontSize: 5.sp,
+                              fontSize: 15.sp,
                             ),
                             textAlign: TextAlign.center,
                           );
-                        }
-                        return Text(
-                          'No Token recieved state is not LOGin success state',
-                          style: TextStyle(
-                            color: const Color.fromARGB(255, 107, 87, 30),
-                            fontSize: 15.sp,
-                          ),
-                          textAlign: TextAlign.center,
-                        );
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

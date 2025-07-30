@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -11,96 +10,104 @@ class ForgotPage extends StatefulWidget {
 }
 
 class _ForgotPageState extends State<ForgotPage> {
+  final TextEditingController emailController = TextEditingController();
+  bool isLoading = false;
+
+  Future<void> resetPassword() async {
+    final email = emailController.text.trim();
+
+    if (email.isEmpty || !email.contains("@")) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a valid email")),
+      );
+      return;
+    }
+
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password reset email sent")),
+      );
+      emailController.clear();
+    } on FirebaseAuthException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message ?? "Something went wrong")),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Something went wrong")),
+      );
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       builder: (context, child) {
-       return Scaffold(
-          appBar: AppBar(title: const Text('Welcome')),
+        return Scaffold(
+          backgroundColor: Colors.red.shade100,
+          appBar: AppBar(
+            title: const Text('Forgot Password'),
+            backgroundColor: Colors.red.shade400,
+          ),
           body: Center(
             child: Padding(
-              padding:  EdgeInsets.all(16.sp),
+              padding: EdgeInsets.all(16.sp),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                   Text(
-                    'Enter Old Password to confirm',
-                    style: TextStyle(fontSize: 30.sp, color: Colors.blueGrey),
+                  Text(
+                    'Enter your email to reset password',
+                    style: TextStyle(fontSize: 22.sp, color: Colors.black87),
+                    textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 23),
-
+                  SizedBox(height: 30.h),
                   SizedBox(
-                    height: 40.sp,
+                    height: 50.h,
                     child: TextField(
-                        textInputAction: TextInputAction.next,
-
-                        style: TextStyle(color: Colors.black),
-
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      style: const TextStyle(color: Colors.black),
                       decoration: InputDecoration(
-                        labelText: 'Old Passward',
-                        border: OutlineInputBorder(),
-                        
+                        labelText: 'Email Address',
+                        labelStyle: const TextStyle(color: Colors.black54),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
                       ),
-                        selectionHeightStyle: BoxHeightStyle.tight
-                    
                     ),
                   ),
-                  SizedBox(height: 23),
-
+                  SizedBox(height: 30.h),
                   SizedBox(
-                    height: 40.sp,
-                    child: TextField(
-                        textInputAction: TextInputAction.next,
-
-                        style: TextStyle(color: Colors.black),
-
-                      decoration: InputDecoration(
-                        labelText: 'New Password',
-                        border: OutlineInputBorder(),
-                        
+                    height: 100.h,
+                    width: 200.w,
+                    child: ElevatedButton(
+                      onPressed: isLoading ? null : resetPassword,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red.shade400,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30.r),
+                        ),
                       ),
-                        selectionHeightStyle: BoxHeightStyle.tight,
-                        obscureText: true,
-                    
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              'Send Reset Link',
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
-                  SizedBox(height: 23),
-
-                  SizedBox(
-                    height: 40.sp,
-                    child: TextField(
-                        textInputAction: TextInputAction.next,
-
-                        style: TextStyle(color: Colors.black),
-
-                      decoration: InputDecoration(
-                        labelText: 'Renter New Password',
-                        border: OutlineInputBorder(),
-                      ),
-                        selectionHeightStyle: BoxHeightStyle.tight,
-                        obscureText: true,
-
-                    
-                    ),
-                  ),
-                  SizedBox(height: 23),
-              
-                  Container(
-                    height: 40.h,   
-                    width: 240.w,
-                    decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 206, 72, 72),
-                      borderRadius: BorderRadius.circular(40),
-                    ),
-                    child: Center(
-                      child: Text('Change Password', style: TextStyle(fontSize: 23.h)),
-                    ),
-                  ),
-                 
-              
-                  SizedBox(height: 40),
                 ],
               ),
             ),

@@ -30,11 +30,26 @@ class LoginLoadingState extends LoginState {
 class LoginSuccessState extends LoginState {
   final String? token;
   dynamic user;
-  LoginSuccessState({this.token});
+  final bool? isLoading;
+  
+
+  
+  LoginSuccessState({
+    this.token,
+    this.user,
+    this.isLoading,
+  });
 }
 
 class LoginErrorState extends LoginState {
   final String? error;
+  final bool? isLoading;
 
-  LoginErrorState({ this.error});
+
+
+  LoginErrorState({
+    this.error,
+    this.isLoading,
+  });
+  
 }

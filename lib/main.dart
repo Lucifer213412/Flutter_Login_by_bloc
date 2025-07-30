@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:login_project_by_bloc/bloc/logics/all_chats_bloc.dart';
 import 'package:login_project_by_bloc/bloc/logics/sign_up_bloc.dart';
-import 'package:login_project_by_bloc/presentation/pages/logged_in.dart';
+import 'package:login_project_by_bloc/presentation/pages/welcome.dart';
 import 'bloc/logics/login_bloc.dart';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -33,15 +34,23 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: MultiBlocProvider(
-          providers: [
-            BlocProvider<SignUpBloc>.value(value: context.read<SignUpBloc>()),
-            BlocProvider<LoginBloc>.value(value: context.read<LoginBloc>()),
-            BlocProvider<AllChatsBloc>.value( value: context.read<AllChatsBloc>()),
-          ],
-          child: LoggedinPage(),
+    return ScreenUtilInit(
+      designSize: const Size(350,690),
+      
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: MultiBlocProvider(
+            providers: [
+              BlocProvider<SignUpBloc>.value(value: context.read<SignUpBloc>()),
+              BlocProvider<LoginBloc>.value(value: context.read<LoginBloc>()),
+              BlocProvider<AllChatsBloc>.value(
+                value: context.read<AllChatsBloc>(),
+              ),
+            ],
+            // child: LoginPage(),
+            child: WelcomePAge(),
+          ),
         ),
       ),
     );

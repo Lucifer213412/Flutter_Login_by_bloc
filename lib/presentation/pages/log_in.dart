@@ -1,9 +1,7 @@
-import 'dart:ui';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:flutter/material.dart';
-import 'package:login_project_by_bloc/data/providers/loginservice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:login_project_by_bloc/data/providers/loginservice.dart';
 import 'package:login_project_by_bloc/bloc/logics/login_bloc.dart';
 import 'package:login_project_by_bloc/bloc/states/login_state.dart';
 import 'package:login_project_by_bloc/bloc/events/login_events.dart';
@@ -18,226 +16,234 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  @override
-  void initState() {
-    // BlocProvider.of<LoginBloc>(context).add(OnEmailChange());
-    super.initState();
-    debugPrint('oninitstate');
-    debugPrint('oninitstate2');
-  }
-
   final LoginPageServices loginPageServices = LoginPageServices();
-
   TextEditingController emailcontroller = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   @override
+  void initState() {
+    super.initState();
+    emailcontroller.clear();
+    passwordController.clear();
+  }
+
+  @override
+  void dispose() {
+    emailcontroller.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        FocusScope.of(context).unfocus(); // Dismiss the keyboard
-      },
-      child: ScreenUtilInit(
-        designSize: const Size(360, 690),
-        builder: (context, child) {
-          return Scaffold(
-            resizeToAvoidBottomInset: true,
-            appBar: AppBar(title: const Text('Welcome')),
-            body: SafeArea(
-              child: SingleChildScrollView(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16.sp),
-                    child: Column(
-                      children: [
-                        SizedBox(height: 25),
-                        Text(
-                          'Enter Email And Password to Login',
-                          style: TextStyle(
-                            fontSize: 24.sp,
-                            color: Colors.blueGrey,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        BlocBuilder<LoginBloc, LoginState>(
-                          builder: (context, state) {
-                            final emailError = state is OnEmailPassChange
-                                ? state.emailError
-                                : null;
-                            final isEmailValid = state is OnEmailPassChange
-                                ? state.isEmailValid
-                                : true;
-                            return SizedBox(
-                              height: 50.sp,
-                              child: TextField(
-                                controller: emailcontroller,
-                                onChanged: (value) {
-                                  BlocProvider.of<LoginBloc>(
-                                    context,
-                                  ).add(OnEmailChange(email: value));
-                                },
-                                style: TextStyle(color: Colors.black),
-                                decoration: InputDecoration(
-                                  errorText: (isEmailValid)
-                                      ? null
-                                      : (emailError),
-                                  labelText: 'Email',
-                                  labelStyle: TextStyle(color: Colors.black),
-
-                                  border: OutlineInputBorder(),
-                                ),
-                                textInputAction: TextInputAction.next,
-
-                                selectionHeightStyle: BoxHeightStyle.tight,
-                              ),
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 20),
-                        BlocBuilder<LoginBloc, LoginState>(
-                          builder: (context, state) {
-                            final isPasswordValid = state is OnEmailPassChange
-                                ? state.isPasswordValid
-                                : true;
-                            return SizedBox(
-                              height: 50.sp,
-                              child: TextField(
-                                controller: passwordController,
-                                onChanged: (value) {
-                                  BlocProvider.of<LoginBloc>(
-                                    context,
-                                  ).add(OnPasswordChange(password: value));
-                                },
-
-                                style: TextStyle(color: Colors.black),
-                                textInputAction: TextInputAction.done,
-
-                                decoration: InputDecoration(
-                                  errorText: isPasswordValid
-                                      ? null
-                                      : state.passError,
-                                  labelText: 'Password',
-                                  labelStyle: TextStyle(color: Colors.black),
-                                  border: OutlineInputBorder(),
-                                ),
-                                obscureText: true,
-                                selectionHeightStyle: BoxHeightStyle.tight,
-                              ),
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        //---------signin_button------------------//
-                        BlocConsumer<LoginBloc, LoginState>(
-                          listener: (context, state) {
-                            if (state is LoginSuccessState) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (newcontext) => BlocProvider.value(
-                                    value: BlocProvider.of<LoginBloc>(context),
-                                    child: LoggedinPage(),
-                                  ),
-                                ),
-                              );
-                            }
-                            if (state is LoginErrorState) {
-                              if (state.error != null &&
-                                  state.error!.isNotEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(state.error.toString()),
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                          builder: (context, state) {
-                              final isLoading =state is LoginLoadingState? state.isLoading : false;
-                            return InkWell(
-                              child: isLoading!
-                                  ? const CircularProgressIndicator()
-                                  : Container(
-                                      height: 40.h,
-                                      width: 90.w,
-                                      decoration: BoxDecoration(
-                                        color: const Color.fromARGB(
-                                          255,
-                                          206,
-                                          72,
-                                          72,
-                                        ),
-                                        borderRadius: BorderRadius.circular(40),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          'Login',
-                                          style: TextStyle(fontSize: 23.h),
-                                        ),
-                                      ),
-                                    ),
-
-                              onTap: () {
-                                context.read<LoginBloc>().add(
-                                  LoginButtonPressed(
-                                    email: emailcontroller.text,
-                                    password: passwordController.text,
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 20),
-
-                        //---------forgot_pass------------------//
-                        BlocBuilder<LoginBloc, LoginState>(
-                          builder: (context, state) => InkWell(
-                            child: state is LoginLoadingState
-                                ? Container()
-                                : Container(
-                                    height: 40.h,
-                                    width: 220.w,
-                                    decoration: BoxDecoration(
-                                      color: const Color.fromARGB(
-                                        255,
-                                        206,
-                                        72,
-                                        72,
-                                      ),
-                                      borderRadius: BorderRadius.circular(40),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        'Forgot Password',
-                                        style: TextStyle(fontSize: 23.h),
-                                      ),
-                                    ),
-                                  ),
-
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ForgotPage(),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-
-                        SizedBox(height: 60),
-                      ],
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFB2EBF2), Color(0xFF81D4FA)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 24.w,
+                vertical: 32.h,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Text(
+                      "Welcome Back 👋",
+                      style: TextStyle(
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.deepPurple.shade700,
+                      ),
                     ),
                   ),
-                ),
+                  SizedBox(height: 10.h),
+                  Center(
+                    child: Text(
+                      "Login to continue chatting!",
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        color: Colors.grey[800],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+    
+                  // Email Field
+                  BlocBuilder<LoginBloc, LoginState>(
+                    builder: (context, state) {
+                      final emailError = state is OnEmailPassChange
+                          ? state.emailError
+                          : null;
+                      final isEmailValid = state is OnEmailPassChange
+                          ? state.isEmailValid
+                          : true;
+                      return TextField(
+                        controller: emailcontroller,
+                        onChanged: (value) {
+                          context.read<LoginBloc>().add(
+                            OnEmailChange(email: value),
+                          );
+                        },
+                        decoration: InputDecoration(
+                          labelText: "Email",
+                          errorText: isEmailValid ? null : emailError,
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 20.h),
+    
+                  // Password Field
+                  BlocBuilder<LoginBloc, LoginState>(
+                    builder: (context, state) {
+                      final isPasswordValid = state is OnEmailPassChange
+                          ? state.isPasswordValid
+                          : true;
+                      return TextField(
+                        controller: passwordController,
+                        obscureText: true,
+                        onChanged: (value) {
+                          context.read<LoginBloc>().add(
+                            OnPasswordChange(password: value),
+                          );
+                        },
+                        decoration: InputDecoration(
+                          labelText: "Password",
+                          errorText: isPasswordValid
+                              ? null
+                              : state.passError,
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 30.h),
+    
+                  // Login Button
+                  BlocConsumer<LoginBloc, LoginState>(
+                    listenWhen: (previous, current) {
+                      if (previous is! LoginSuccessState &&
+                          current is LoginSuccessState) {
+                        return true;
+                      }
+                      if (previous is! LoginErrorState &&
+                          current is LoginErrorState) {
+                        return true;
+                      }
+    
+                      return false;
+                    },
+                    listener: (context, state) {
+                      if (state is LoginSuccessState) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<LoginBloc>(),
+                              child: LoggedinPage(),
+                            ),
+                          ),
+                        );
+                      } 
+                       if (state is LoginErrorState) {
+                        print('errrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrorrrrrrrrrrrrrrrrrrrrrrrrrrrr');
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(state.error ?? 'Login failed'),
+                          ),
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading = state is LoginLoadingState;
+    
+                      return SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  context.read<LoginBloc>().add(
+                                    LoginButtonPressed(
+                                      email: emailcontroller.text,
+                                      password: passwordController.text,
+                                    ),
+                                  );
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.deepPurple,
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: isLoading
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white,
+                                )
+                              : Text(
+                                  "Login",
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 20.h),
+    
+                  // Forgot Password Button
+                  Center(
+                    child: BlocBuilder<LoginBloc, LoginState>(
+                      builder: (context, state) {
+                        return TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ForgotPage(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            "Forgot Password?",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              color: Colors.deepPurple,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

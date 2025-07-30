@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:login_project_by_bloc/data/providers/authentication_services.dart';
@@ -11,15 +12,36 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
   SignUpRepository signUpRepository = SignUpRepository();
 
   SignUpBloc() : super(SignUpBlocState()) {
+    on<InitialSignUpEvent>(initStatenew);
+
     on<OnUserNameChange>(onUserNameChange);
     on<OnEmailChange>(onEmailChange);
     on<OnPasswordChange>(onPasswordChange);
-    on<OnPasswordChange2>(onPasswordChange);
+    on<OnPasswordChange2>(onPasswordChange2);
     on<OnConfirmPasswordChange>(onConfirmPasswordChange);
     on<OnConfirmPasswordChange2>(onConfirmPasswordChange2);
     on<OnButtonPress>(onButtonPress);
   }
-  void onEmailChange(event, emit) {
+
+  dynamic initStatenew(
+    InitialSignUpEvent event,
+    Emitter<SignUpBlocState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        userName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        userNameError: '',
+        emailError: '',
+        passwordError: '',
+        confirmPasswordError: '',
+      ),
+    );
+  }
+
+  void onEmailChange(OnEmailChange event, Emitter<SignUpBlocState> emit) {
     emit(
       state.copyWith(
         email: event.email,
@@ -30,7 +52,7 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onPasswordChange(event, emit) {
+  void onPasswordChange(OnPasswordChange event, Emitter<SignUpBlocState> emit) {
     emit(
       state.copyWith(
         password: event.password,
@@ -39,7 +61,10 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onPasswordChange2(event, emit) {
+  void onPasswordChange2(
+    OnPasswordChange2 event,
+    Emitter<SignUpBlocState> emit,
+  ) {
     emit(
       state.copyWith(
         confirmPasswordError: signUpLogic.checkConfirmPassword(
@@ -50,11 +75,17 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onConfirmPasswordChange(event, emit) {
+  void onConfirmPasswordChange(
+    OnConfirmPasswordChange event,
+    Emitter<SignUpBlocState> emit,
+  ) {
     emit(state.copyWith(confirmPassword: event.confirmPassword));
   }
 
-  void onConfirmPasswordChange2(event, emit) {
+  void onConfirmPasswordChange2(
+    OnConfirmPasswordChange2 event,
+    Emitter<SignUpBlocState> emit,
+  ) {
     emit(
       state.copyWith(
         confirmPasswordError: signUpLogic.checkConfirmPassword(
@@ -65,7 +96,7 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onUserNameChange(event, emit) {
+  void onUserNameChange(OnUserNameChange event, Emitter<SignUpBlocState> emit) {
     emit(
       state.copyWith(
         userName: event.userName,
@@ -74,9 +105,7 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     );
   }
 
-  void onButtonPress(event, emit)async  {
-    emit(state.copyWith(isLoading: true));
-
+  void onButtonPress(OnButtonPress event, Emitter<SignUpBlocState> emit) async {
     emit(
       state.copyWith(
         emailError: signUpLogic.checkmailAfterSignUp(state.email!),
@@ -91,25 +120,30 @@ class SignUpBloc extends Bloc<SignUpEvents, SignUpBlocState> {
     if ((state.emailError.toString().isEmpty) &&
         (state.passwordError.toString().isEmpty) &&
         (state.confirmPasswordError.toString().isEmpty) &&
-        (state.userNameError.toString().isEmpty)
-        //  &&
-        // (state.token!.isEmpty)
-        ) {
+        (state.userNameError.toString().isEmpty)) {
+      emit(state.copyWith(isLoading: true));
+
       try {
-        await 
-        emit(
-          state.copyWith(
-            token: 
-            AuthenticationServices.signUpWithEmailAndPassword(
-              state.email.toString(),
-              state.password.toString(),
-            ).toString(),
-          ),
+        bool result = await AuthenticationServices.signUpWithEmailAndPassword(
+          state.email.toString(),
+          state.password.toString(),
         );
+
+        if (result) {
+          emit(state.copyWith(token: result.toString()));
+          print('neeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee${state.token}');
+        } else {
+          emit(
+            state.copyWith(isLoading: false, error: 'user already registered'),
+          );
+          print(
+            'ssssssssssssssssssssssssssssssssssssssssssssssssssssssssss${state.error}',
+          );
+        }
       } catch (e, stackTrace) {
         debugPrint('Auth error: $e');
         debugPrint('StackTrace: $stackTrace');
-        emit(state.copyWith(error: e.toString(),isLoading: false));
+        emit(state.copyWith(error: e.toString(), isLoading: false));
       }
       emit(state.copyWith(isLoading: false));
     } else {

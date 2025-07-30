@@ -1,5 +1,26 @@
 class SignUpEvents {}
 
+class InitialSignUpEvent extends SignUpEvents {
+  final String email;
+  final String password;
+  final String name;
+  final String emailError;
+  final String passwordError;
+  final String nameError;
+  final String confirmPassword;
+  final String confirmPasswordError;
+  InitialSignUpEvent({
+    this.email = '',
+    this.password = '',
+    this.name = '',
+    this.emailError = '',
+    this.passwordError = '',
+    this.nameError = '',
+    this.confirmPassword='',
+    this.confirmPasswordError='',
+  });
+}
+
 class OnConfirmPasswordChange extends SignUpEvents {
   final String? confirmPassword;
 
