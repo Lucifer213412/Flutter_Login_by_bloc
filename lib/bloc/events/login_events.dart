@@ -19,3 +19,20 @@ class OnPasswordChange extends LoginEvents {
 
   OnPasswordChange({required this.password, isPasswordValid});
 }
+
+class LoginWithGoogle extends LoginEvents {}
+
+class OnPhoneNumberChange extends LoginEvents {
+  final String? phoneNumber;
+  OnPhoneNumberChange({this.phoneNumber});
+}
+
+class OnPhoneNumberComplete extends LoginEvents {
+  final String? phoneNumber;
+  OnPhoneNumberComplete({this.phoneNumber});
+}
+
+class LoginWithPhone extends LoginEvents {
+  final String? phoneNumber;
+  LoginWithPhone({this.phoneNumber});
+}

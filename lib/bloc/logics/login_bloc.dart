@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../states/login_state.dart';
 import '../events/login_events.dart';
@@ -14,11 +16,15 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
   bool isLoading = false;
   String emailError = '';
   String passError = '';
+  FirebaseAuth auth = FirebaseAuth.instance;
 
   LoginBloc() : super(LoginState()) {
     on<OnEmailChange>(_onEmailChange);
     on<OnPasswordChange>(_onPasswordChange);
     on<LoginButtonPressed>(_onLoginButtonPressed);
+    on<LoginWithGoogle>(_onLoginWithGoogle);
+    on<LoginWithPhone>(_onLoginWithPhone);
+    // on<OnPhoneNumberComplete>(_onLoginWithPhone);
   }
 
   Future<void> _onLoginButtonPressed(
@@ -46,15 +52,13 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
           password: event.password,
         );
         emit(LoginSuccessState(token: user.user!.uid));
-        
-        debugPrint("provider id =${user.additionalUserInfo!.providerId}");
 
+        debugPrint("provider id =${user.additionalUserInfo!.providerId}");
       } catch (e, stackTrace) {
         debugPrint("auth----------------error$e");
         debugPrint('stack trace $stackTrace');
         emit(LoginErrorState(error: e.toString()));
         print(e.toString());
-
       }
     }
     return;
@@ -95,7 +99,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
     }
   }
 
- dynamic checkmailAfterlogin(String email) {
+  dynamic checkmailAfterlogin(String email) {
     if (email.isEmpty) {
       isLoading = false;
       isEmailVal = false;
@@ -104,7 +108,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
       return;
       // Set email error message
     } else if (email.length < 5 || !email.contains('@') || !email.contains('.')
-    //  ||!email.contains('com')
+      //  ||!email.contains('com')
     ) {
       isLoading = false;
       isEmailVal = false;
@@ -118,14 +122,15 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
       return;
       // Reset loading state
     } else {
-      isEmailVal = true; // Set email validation state to true
+      isEmailVal = true;
+      // Set email validation state to true
       emailError = '';
       return;
       // Reset email error message
     }
   }
 
- void checkpass(String pass) {
+  void checkpass(String pass) {
     if (pass.length > 20) {
       isPassVal = false;
       passError =
@@ -136,7 +141,7 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
     }
   }
 
- dynamic checkpassAfterlogin(String password) {
+  dynamic checkpassAfterlogin(String password) {
     if (password.isEmpty) {
       isLoading = false;
       isPassVal = false;
@@ -156,6 +161,90 @@ class LoginBloc extends Bloc<LoginEvents, LoginState> {
       isPassVal = true;
       passError = "";
       return; // Reset password error message
+    }
+  }
+
+  Future<void> _onLoginWithPhone(
+    LoginWithPhone event,
+    Emitter<LoginState> emit,
+  ) async {
+    // emit(LoginLoadingState(isLoading: true));
+    try {
+      final user = await signInWithPhone(event.phoneNumber);
+      print('onphone');
+      // emit(LoginSuccessState(token: user.user!.uid));
+    } catch (e, stackTrace) {
+      debugPrint("auth-error$e");
+      debugPrint('stack trace $stackTrace');
+      emit(LoginErrorState(error: e.toString()));
+    }
+  }
+
+  Future<void> signInWithPhone(String? phoneNumber) async {
+    await FirebaseAuth.instance.verifyPhoneNumber(
+      phoneNumber: '+917055665996',
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        await auth.signInWithCredential(credential);
+        print('verifictaion comp');
+      },
+      verificationFailed: (FirebaseAuthException e) {
+        if (e.code == 'invalid-phone-number') {
+          print('The provided phone number is not valid.');
+        }
+        print('verifictaion failed');
+      },
+      codeSent: (String verificationId, int? resendToken) async {
+        // Update the UI - wait for the user to enter the SMS code
+        String smsCode = 'xxxx';
+        print('code sent');
+
+        // Create a PhoneAuthCredential with the code
+        PhoneAuthCredential credential = PhoneAuthProvider.credential(
+          verificationId: verificationId,
+          smsCode: smsCode,
+        );
+
+        // Sign the user in (or link) with the credential
+        await auth.signInWithCredential(credential);
+      },
+      codeAutoRetrievalTimeout: (String verificationId) {
+        print('code autoretirveal');
+        // Auto-resolution timed out...
+      },
+    );
+  }
+
+  Future<void> _onLoginWithGoogle(
+    LoginWithGoogle event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(LoginLoadingState(isLoading: true));
+    try {
+      final user = await signInWithGoogle();
+      emit(LoginSuccessState(token: user.user!.uid));
+    } catch (e, stackTrace) {
+      debugPrint("auth-error$e");
+      debugPrint('stack trace $stackTrace');
+      emit(LoginErrorState(error: e.toString()));
+    }
+  }
+
+  Future<UserCredential> signInWithGoogle() async {
+    if (kIsWeb) {
+      final GoogleAuthProvider provider = GoogleAuthProvider();
+      return await FirebaseAuth.instance.signInWithPopup(provider);
+    } else {
+      // Trigger the authentication flow (mobile)
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+          .authenticate();
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+      // Create a new credential
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+      // Once signed in, return the UserCredential
+      return await FirebaseAuth.instance.signInWithCredential(credential);
     }
   }
 }
